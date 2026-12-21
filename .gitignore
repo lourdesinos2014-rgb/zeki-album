@@ -1,0 +1,35 @@
+# Dependencias y compilados
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Credenciales: solo se versiona .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel/
+supabase/.temp/
+
+# Archivos personales: nunca al repositorio
+/fotos/
+/videos/
+/audios/
+/originales/
+/private/
+/uploads/
+/public/fotos/
+/public/videos/
+/public/audios/
+*.opus
+*.heic
+*.mov
+*.mp4
+*.m4a
+
+# Sistema y logs
+.DS_Store
+Thumbs.db
+*.log
+*.zip

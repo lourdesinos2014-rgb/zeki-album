@@ -1,13 +1,42 @@
-import { useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useContent } from '../../lib/content'
 import { db, nextOrder, swapOrder, useTask } from '../../lib/db'
-import { mediaName } from '../../lib/media'
+import { mediaName, resizeImage } from '../../lib/media'
+import { PIN_IMAGE_BUCKET, PIN_IMAGE_FOLDER } from '../../lib/pinImages'
+import { removeObjects } from '../../lib/storage'
 import { ICON_KEYS, SECTIONS, isSectionKey, type IconKey, type Pin, type PinItem } from '../../lib/types'
+import PinFace from '../../components/PinFace'
 import PinIcon from '../../components/PinIcon'
 import { EmptyNote } from '../../components/Feedback'
 import { Banner, Btn, Card, Field, inputCls, MoveButtons } from './ui'
 
 const KIND = { photo: 'Foto', video: 'Video', audio: 'Audio' } as const
+
+/** Achica la imagen en el navegador (también descarta datos EXIF) y la sube al bucket privado. */
+async function uploadPinImage(file: File): Promise<string> {
+  let blob: Blob
+  try {
+    blob = (await resizeImage(file, 512, 0.85)).blob
+  } catch {
+    throw new Error('No se pudo leer la imagen (¿HEIC?). Exportala como JPG o probá otro navegador.')
+  }
+  const path = `${PIN_IMAGE_FOLDER}/${crypto.randomUUID()}.jpg`
+  const { error } = await db()
+    .storage.from(PIN_IMAGE_BUCKET)
+    .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })
+  if (error) throw error
+  return path
+}
+
+/** Borrado de limpieza: si falla, no interrumpe la acción principal. */
+async function discardPinImage(path: string | null | undefined) {
+  if (!path) return
+  try {
+    await removeObjects(PIN_IMAGE_BUCKET, [path])
+  } catch {
+    /* queda un archivo sin usar en el bucket privado */
+  }
+}
 
 function PositionPicker({
   x,
@@ -57,6 +86,16 @@ function PinEditor({ pin, onDone }: { pin: Pin | null; onDone: () => void }) {
   const [depth, setDepth] = useState(pin?.depth ?? 2)
   const [visible, setVisible] = useState(pin?.visible ?? true)
   const [toAdd, setToAdd] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [removeImage, setRemoveImage] = useState(false)
+  const [fileUrl, setFileUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!file) return setFileUrl(null)
+    const u = URL.createObjectURL(file)
+    setFileUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [file])
 
   const items: PinItem[] = useMemo(
     () => (pin ? pinItems.filter((i) => i.pin_id === pin.id) : []),
@@ -87,15 +126,21 @@ function PinEditor({ pin, onDone }: { pin: Pin | null; onDone: () => void }) {
         depth,
         visible,
       }
-      if (pin) {
-        const { error: e } = await db().from('pins').update(payload).eq('id', pin.id)
-        if (e) throw e
-      } else {
-        const { error: e } = await db()
-          .from('pins')
-          .insert({ ...payload, sort_order: nextOrder(pins) })
-        if (e) throw e
+      const uploaded = file ? await uploadPinImage(file) : null
+      // image_path solo se envía si cambia, así el panel sigue andando sin la migración 0002.
+      const data = uploaded ? { ...payload, image_path: uploaded } : removeImage ? { ...payload, image_path: null } : payload
+      const { error: e } = pin
+        ? await db().from('pins').update(data).eq('id', pin.id)
+        : await db()
+            .from('pins')
+            .insert({ ...data, sort_order: nextOrder(pins) })
+      if (e) {
+        await discardPinImage(uploaded)
+        if (e.message.includes('image_path'))
+          throw new Error('Falta ejecutar supabase/migrations/0002_pin_images.sql en Supabase.')
+        throw e
       }
+      if (uploaded || removeImage) await discardPinImage(pin?.image_path)
       await reload()
       onDone()
     })
@@ -121,7 +166,7 @@ function PinEditor({ pin, onDone }: { pin: Pin | null; onDone: () => void }) {
       </Field>
 
       <fieldset>
-        <legend className="mb-1 font-mono text-[11px] uppercase tracking-widest text-crema-dim">Ícono</legend>
+        <legend className="mb-1 font-mono text-[11px] uppercase tracking-widest text-crema-dim">Ícono (si no hay imagen)</legend>
         <div className="grid grid-cols-5 gap-2">
           {ICON_KEYS.map((i) => (
             <button
@@ -139,6 +184,32 @@ function PinEditor({ pin, onDone }: { pin: Pin | null; onDone: () => void }) {
           ))}
         </div>
       </fieldset>
+
+      <Field label="Imagen privada (opcional)" hint="Solo la ven las personas con acceso. Se recorta en círculo: mejor si es cuadrada. Se guarda como JPG.">
+        <input
+          type="file"
+          accept="image/*,.heic"
+          className={inputCls}
+          onChange={(e) => {
+            setFile(e.target.files?.[0] ?? null)
+            setRemoveImage(false)
+          }}
+        />
+      </Field>
+      <div className="flex items-center gap-3">
+        <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-bordo text-crema">
+          {fileUrl ? (
+            <img src={fileUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <PinFace pin={{ label, icon, image_path: removeImage ? null : pin?.image_path }} size={22} />
+          )}
+        </span>
+        {pin?.image_path && !file && (
+          <Btn variant="ghost" disabled={busy} onClick={() => setRemoveImage((v) => !v)}>
+            {removeImage ? 'Conservar imagen' : 'Quitar imagen'}
+          </Btn>
+        )}
+      </div>
 
       <Field label="Sección que abre (opcional)">
         <select className={inputCls} value={section} onChange={(e) => setSection(e.target.value)}>
@@ -290,7 +361,7 @@ export default function PinsTab() {
             <li key={p.id} className="space-y-3 rounded-md border border-crema/15 bg-carbon-2 p-3">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-bordo text-crema">
-                  <PinIcon name={p.icon} size={20} />
+                  <PinFace pin={p} size={20} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base">{p.label}</p>
@@ -316,6 +387,7 @@ export default function PinsTab() {
                       if (!window.confirm(`¿Eliminar el pin “${p.label}”? Los archivos no se borran.`)) return
                       const { error: e } = await db().from('pins').delete().eq('id', p.id)
                       if (e) throw e
+                      await discardPinImage(p.image_path)
                       await reload()
                     })
                   }

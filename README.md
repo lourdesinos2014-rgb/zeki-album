@@ -1,5 +1,7 @@
 # ZEKI · Álbum digital interactivo
 
+> **Para continuar el trabajo, leé primero [PROGRESS.md](PROGRESS.md).**
+
 Experiencia interactiva en homenaje a Zeki. React + TypeScript + Vite + Tailwind + Framer Motion, con Supabase
 (auth, base de datos y almacenamiento privado) y publicación en Vercel.
 
@@ -26,21 +28,48 @@ Experiencia interactiva en homenaje a Zeki. React + TypeScript + Vite + Tailwind
 Todo se muestra con URLs firmadas temporales. Los videos y audios se reproducen desde el original: **no se
 transcodifican** (ver "Limitaciones").
 
+## Imágenes de los pins
+
+Cada pin muestra, en este orden: **imagen privada** (subida desde el panel) → **imagen pública** de `public/pins/` →
+**ícono SVG**. Sin ningún archivo, todo se ve como antes.
+
+- **Fotos de Zeki y la familia:** `/admin` > Pins > Editar > *Imagen privada* > Guardar. Requiere la migración `0002`.
+  Van al bucket privado `media/pins/`, reducidas a 512 px.
+- **Logos e imágenes no personales:** `public/pins/` (nombres en [public/pins/LEEME.txt](public/pins/LEEME.txt)).
+  **Todo lo que esté ahí es público** y, como este repositorio es público, también lo que se suba a GitHub.
+  Los logos de Viejas Locas y Rupatrupa son de sus titulares: usar el material oficial y verificar el permiso.
+- La imagen pública se asigna por el nombre del pin (`src/lib/pinImages.ts`): si lo renombrás, actualizá esa lista.
+
 ## Puesta en marcha
 
+Requiere Node.js 18 o superior y Git.
+
+```bash
+git clone https://github.com/lourdesinos2014-rgb/zeki-album
+cd zeki-album
+npm install
+cp .env.example .env.local   # completar los dos valores
+npm run dev                  # http://localhost:5173
+npm run build                # chequeo de tipos + compilación
+```
+
+Sin variables de entorno la app arranca en modo "vista previa" (sin login ni contenido).
+
 1. **Supabase**: creá un proyecto. En *SQL Editor* ejecutá `supabase/migrations/0001_init.sql` y, opcionalmente,
-   `supabase/seed.sql` (pins iniciales).
+   `supabase/seed.sql` (pins iniciales, una sola vez).
+   Después ejecutá `supabase/migrations/0002_pin_images.sql` (imágenes privadas de pins).
 2. Registrá al primer administrador (reemplazá el correo) en el SQL Editor:
    ```sql
    insert into public.members (email, role) values (lower('TU_CORREO@ejemplo.com'), 'admin');
    ```
 3. En *Authentication > URL Configuration* poné como **Site URL** la dirección del sitio (la de Vercel, o
    `http://localhost:5173` para probar) y agregala también en **Redirect URLs**.
-4. Variables de entorno: copiá `.env.example` a `.env.local` y completá `VITE_SUPABASE_URL` y
+4. Variables de entorno: en `.env.local` completá `VITE_SUPABASE_URL` y
    `VITE_SUPABASE_ANON_KEY` (clave *anon/publishable*). **Nunca** pongas la `service_role` en el frontend.
-5. Local: `npm install` y `npm run dev`. Chequeo: `npm run build`.
+5. Local: `npm run dev`. Chequeo: `npm run build`.
 6. **Vercel**: importá el repo de GitHub, cargá las mismas dos variables en *Settings > Environment Variables* y
-   desplegá. `vercel.json` ya resuelve las rutas.
+   desplegá (preset *Vite*, build `npm run build`, salida `dist`). `vercel.json` ya resuelve las rutas. Cada push a
+   `main` vuelve a desplegar.
 
 ## Cómo cargar recuerdos (resumen para la familia)
 

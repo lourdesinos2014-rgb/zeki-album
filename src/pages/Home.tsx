@@ -13,7 +13,7 @@ import { useAuth } from '../lib/auth'
 import { useContent } from '../lib/content'
 import { PREVIEW_PINS } from '../lib/seedPins'
 import type { Pin } from '../lib/types'
-import PinIcon from '../components/PinIcon'
+import PinFace from '../components/PinFace'
 import PinSheet from '../components/PinSheet'
 import SectionMenu from '../components/SectionMenu'
 import LoginForm from '../components/LoginForm'
@@ -116,7 +116,7 @@ function FloatingPin({
               PIN_STYLES[index % PIN_STYLES.length]
             }`}
           >
-            <PinIcon name={pin.icon} />
+            <PinFace pin={pin} />
           </span>
           <span className="rounded-sm bg-carbon/75 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-crema backdrop-blur-sm">
             {pin.label}

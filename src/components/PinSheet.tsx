@@ -5,7 +5,7 @@ import { useContent } from '../lib/content'
 import { sectionTitle, type MediaItem, type Pin } from '../lib/types'
 import ItemView from './ItemView'
 import Lightbox from './Lightbox'
-import PinIcon from './PinIcon'
+import PinFace from './PinFace'
 import { EmptyNote, ErrorBox, Spinner } from './Feedback'
 
 export default function PinSheet({
@@ -74,7 +74,7 @@ export default function PinSheet({
         <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-crema/25" aria-hidden="true" />
         <header className="flex items-center gap-3 px-5 pb-3 pt-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-bordo text-crema">
-            <PinIcon name={pin.icon} size={22} />
+            <PinFace pin={pin} size={22} />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-display text-3xl font-extrabold uppercase leading-none">{pin.label}</h2>
