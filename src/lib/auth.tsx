@@ -10,16 +10,28 @@ interface AuthState {
   email: string | null
   role: Role | null
   roleError: string | null
-  signIn: (email: string) => Promise<string | null>
+  signIn: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
 }
 
 const Ctx = createContext<AuthState | null>(null)
 
+/** Traduce los errores de Supabase Auth a mensajes en español. */
+function signInErrorMessage(error: { code?: string; status?: number; name?: string }): string {
+  if (error.code === 'invalid_credentials') return 'El correo o la contraseña son incorrectos.'
+  if (error.code === 'email_not_confirmed') return 'El correo de esta cuenta todavía no está confirmado.'
+  if (error.code === 'user_banned') return 'Esta cuenta está bloqueada.'
+  if (error.code === 'email_provider_disabled') return 'El acceso con correo y contraseña está desactivado en Supabase.'
+  if (error.status === 429) return 'Demasiados intentos. Esperá unos minutos y probá de nuevo.'
+  if (error.name === 'AuthRetryableFetchError') return 'No se pudo conectar. Revisá tu conexión y probá de nuevo.'
+  return 'No se pudo iniciar sesión. Probá de nuevo.'
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [role, setRole] = useState<Role | null>(null)
   const [roleError, setRoleError] = useState<string | null>(null)
+  const [roleFor, setRoleFor] = useState<string | null>(null)
   const [loading, setLoading] = useState<boolean>(isConfigured)
 
   useEffect(() => {
@@ -34,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s)
       if (!s) {
         setRole(null)
+        setRoleFor(null)
         setLoading(false)
       }
     })
@@ -63,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setRoleError(null)
           setRole((data?.role as Role | undefined) ?? null)
         }
+        setRoleFor(email)
         setLoading(false)
       })
     return () => {
@@ -73,25 +87,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthState>(
     () => ({
       configured: isConfigured,
-      loading,
+      // Tras ingresar, se sigue cargando hasta conocer el rol (evita el aviso de "sin permisos").
+      loading: loading || (email !== null && roleFor !== email),
       session,
       email,
       role,
       roleError,
-      signIn: async (addr: string) => {
+      signIn: async (addr: string, password: string) => {
         if (!supabase) return 'Supabase todavía no está configurado.'
-        const { error } = await supabase.auth.signInWithOtp({
+        const { error } = await supabase.auth.signInWithPassword({
           email: addr.trim().toLowerCase(),
-          options: { emailRedirectTo: window.location.origin },
+          password,
         })
-        return error ? error.message : null
+        return error ? signInErrorMessage(error) : null
       },
       signOut: async () => {
         if (supabase) await supabase.auth.signOut()
         setRole(null)
       },
     }),
-    [loading, session, email, role, roleError],
+    [loading, session, email, role, roleError, roleFor],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

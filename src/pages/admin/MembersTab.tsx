@@ -38,7 +38,7 @@ export default function MembersTab() {
         <h2 className="font-display text-2xl font-extrabold uppercase">Administradores</h2>
         <p className="text-sm text-crema-dim">
           El álbum es público: no hace falta agregar a nadie para que lo vea. Los correos que agregues acá pueden
-          usar este panel y modificar todo (ingresan con un enlace que les llega por mail).
+          usar este panel y modificar todo (ingresan con contraseña; además, hay que crear su usuario en Supabase).
         </p>
         <Field label="Correo">
           <input className={inputCls} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />

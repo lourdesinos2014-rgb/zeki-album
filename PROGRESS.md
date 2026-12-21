@@ -2,6 +2,11 @@
 
 Última actualización: 21/12/2026. Leé este archivo y el [README](README.md) antes de tocar nada.
 
+## Acceso de administradores con contraseña (21/12/2026)
+- `/admin` usa `signInWithPassword` (correo y contraseña, con mostrar/ocultar y errores en español). Ya no envía enlaces.
+- Los usuarios se crean a mano en Supabase (README, "Puesta en marcha", paso 3). No hay recuperación de contraseña.
+- Sin cambios en RLS ni migraciones. **No probado con un Supabase real.**
+
 ## Álbum público (21/12/2026)
 - `/` y `/s/:sección` se ven sin registro ni invitación. `/admin` sigue exigiendo rol `admin`.
 - Migración nueva `supabase/migrations/0003_public_album.sql` (no se tocaron `0001` ni `0002`). **Hay que
@@ -15,7 +20,7 @@ sesión solo se lee contenido y los videos/audios publicados; escribe únicament
 real ni en iPhone.** El build se verifica en GitHub Actions al hacer push.
 
 ## Terminado
-- Álbum base (inicio con pins, seis secciones, panel `/admin`, Supabase, login por enlace para administradores).
+- Álbum base (inicio con pins, seis secciones, panel `/admin`, Supabase, login de administradores).
 - Imágenes personalizadas en los pins: subida (Storage) → pública (`public/pins/`) → ícono SVG.
 - Subir, reemplazar y quitar la imagen de un pin desde el panel.
 - `.gitignore` y `.env.example` (antes faltaban, aunque el README los mencionaba).
@@ -45,7 +50,7 @@ No hay `package-lock.json` (conviene commitear el que genere `npm install`). No 
 
 ## Falta
 1. Supabase: crear proyecto, ejecutar `0001_init.sql`, `seed.sql` (una vez), `0002_pin_images.sql`,
-   `0003_public_album.sql`, registrar el admin y configurar las URLs de Auth (README).
+   `0003_public_album.sql`, registrar el admin y crear su usuario con contraseña (README).
 2. Vercel: importar el repo y cargar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 3. Aportar imágenes (`public/pins/LEEME.txt`) y subir las fotos personales desde el panel.
 4. Probar en iPhone: inicio, hoja del pin, subida de imagen de pin.

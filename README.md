@@ -19,7 +19,7 @@ administradores pueden modificarlo.
 - Seis secciones con álbumes, tiras de negativos, visor de fotos con swipe y reproductores.
 - Panel `/admin` (solo administradores): subir fotos/videos/audios (varios a la vez), álbumes, pins (ícono,
   posición, profundidad, contenido asociado y orden), canciones y enlaces, textos y mensajes, y administradores.
-- `/` y `/s/:sección` se ven sin iniciar sesión. El panel usa **enlace al correo** (sin contraseñas).
+- `/` y `/s/:sección` se ven sin iniciar sesión. El panel usa **correo y contraseña**.
 
 ## Modelo de acceso
 
@@ -77,8 +77,14 @@ Sin variables de entorno la app arranca en modo "vista previa" (sin contenido).
    ```sql
    insert into public.members (email, role) values (lower('TU_CORREO@ejemplo.com'), 'admin');
    ```
-3. Dejá activada la confirmación de correo en *Authentication*. En *Authentication > URL Configuration* poné como **Site URL** la dirección del sitio (la de Vercel, o
-   `http://localhost:5173` para probar) y agregala también en **Redirect URLs**.
+3. Creá el usuario de cada administrador en *Authentication > Users > Add user > Create new user*: el mismo correo
+   del paso 2, una contraseña segura y **Auto Confirm User** marcado. El correo tiene que estar en `members` y en
+   *Users*: agregarlo en la pestaña "Administradores" no crea la cuenta.
+   - El proveedor *Email* debe estar activado. Dejá la confirmación de correo activada y desactivá
+     *Allow new users to sign up*: las cuentas se crean a mano.
+   - Si el usuario ya existía del acceso anterior por enlace, no tiene contraseña: borralo en *Users* y volvé a
+     crearlo. Su rol en `members` se conserva.
+   - El sitio no tiene recuperación de contraseña. Si se olvida, repetí el paso anterior.
 4. Variables de entorno: en `.env.local` completá `VITE_SUPABASE_URL` y
    `VITE_SUPABASE_ANON_KEY` (clave *anon/publishable*). **Nunca** pongas la `service_role` en el frontend.
 5. Local: `npm run dev`. Chequeo: `npm run build`.
@@ -88,12 +94,12 @@ Sin variables de entorno la app arranca en modo "vista previa" (sin contenido).
 
 ## Cómo cargar recuerdos (administradores)
 
-1. Entrá a `/admin` con tu correo (te llega un enlace).
+1. Entrá a `/admin` con tu correo y contraseña.
 2. **Álbumes**: creá álbumes dentro de cada sección.
 3. **Subir**: elegí varios archivos, el álbum y (opcional) una fecha.
 4. **Archivos**: poné título, fecha y descripción; reordená o eliminá.
 5. **Pins**: abrí un pin y asociale fotos, videos, audios, canciones o textos.
-6. **Administradores**: agregá solo a quienes vayan a editar. Para ver el álbum no hace falta.
+6. **Administradores**: agregá solo a quienes vayan a editar y creales el usuario en Supabase (paso 3 de arriba). Para ver el álbum no hace falta.
 
 ## Seguridad
 
