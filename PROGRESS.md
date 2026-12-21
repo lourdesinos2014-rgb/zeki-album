@@ -7,10 +7,11 @@
 - Imágenes personalizadas en los pins: privada (Storage) → pública (`public/pins/`) → ícono SVG.
 - Subir, reemplazar y quitar la imagen privada de un pin desde el panel.
 - `.gitignore` y `.env.example` (antes faltaban, aunque el README los mencionaba).
+- Workflow de compilación en GitHub Actions.
 
 ## Archivos de esta etapa
 Nuevos: `src/lib/pinImages.ts`, `src/components/PinFace.tsx`, `supabase/migrations/0002_pin_images.sql`,
-`public/pins/LEEME.txt`, `.env.example`, `.gitignore`, `PROGRESS.md`.
+`public/pins/LEEME.txt`, `.env.example`, `.gitignore`, `PROGRESS.md`, `.github/workflows/build.yml`.
 Modificados: `src/pages/Home.tsx`, `src/components/PinSheet.tsx`, `src/pages/admin/PinsTab.tsx`, `src/lib/types.ts`, `README.md`.
 
 ## Verificaciones
@@ -19,23 +20,24 @@ Modificados: `src/pages/Home.tsx`, `src/components/PinSheet.tsx`, `src/pages/adm
 | Empaquetado con esbuild desde `src/main.tsx` (sintaxis e imports propios; librerías externas sin revisar) | OK |
 | `tsc --strict` solo sobre `pinImages.ts` y `types.ts` | OK |
 | `PinFace` en Chromium con Storage simulado (8 casos de prioridad y fallback) | OK |
-| `npm install` / `npm run build` (tipos de todo el proyecto) | **NO ejecutado** |
+| `npm install` / `npm run build` en GitHub Actions (Node 22, commit `8febf17`) | **OK** (466 módulos) |
 | Subida real a Supabase y aspecto en iPhone | **NO probado** |
 
-No se pudo instalar dependencias: el entorno del asistente no tenía acceso de red al registro de npm.
-**Primer paso al continuar:** `npm install && npm run build`, y corregir lo que informe.
+El entorno del asistente no tiene acceso a npm: el build completo se verifica con
+[`.github/workflows/build.yml`](.github/workflows/build.yml), que corre en cada push a `main` (y a mano desde
+*Actions > Build > Run workflow*). Primera ejecución exitosa:
+https://github.com/lourdesinos2014-rgb/zeki-album/actions/runs/50896538642
 
-No hay errores conocidos, pero el build completo sigue sin verificarse. No hay `package-lock.json`:
-conviene commitear el que genere `npm install`. No hay tests automáticos.
+Aviso no bloqueante: el JavaScript principal pesa 550 kB (164 kB comprimido) y Vite sugiere dividirlo.
+No hay `package-lock.json` (conviene commitear el que genere `npm install`). No hay tests automáticos.
 
 ## Falta
-1. Ejecutar `npm install && npm run build`.
-2. Supabase: crear proyecto, ejecutar `0001_init.sql`, `seed.sql` (una vez), `0002_pin_images.sql`,
+1. Supabase: crear proyecto, ejecutar `0001_init.sql`, `seed.sql` (una vez), `0002_pin_images.sql`,
    registrar el admin y configurar las URLs de Auth (README).
-3. Vercel: importar el repo y cargar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-4. Aportar imágenes (`public/pins/LEEME.txt`) y subir las fotos personales desde el panel.
-5. Probar en iPhone: inicio, hoja del pin, subida de imagen de pin.
-6. Cargar el contenido real (fotos, videos, audios, textos).
+2. Vercel: importar el repo y cargar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+3. Aportar imágenes (`public/pins/LEEME.txt`) y subir las fotos personales desde el panel.
+4. Probar en iPhone: inicio, hoja del pin, subida de imagen de pin.
+5. Cargar el contenido real (fotos, videos, audios, textos).
 
 ## Cómo continuar
 - **Desde una computadora:** `git clone https://github.com/lourdesinos2014-rgb/zeki-album` y seguir el README.

@@ -42,7 +42,7 @@ Cada pin muestra, en este orden: **imagen privada** (subida desde el panel) → 
 
 ## Puesta en marcha
 
-Requiere Node.js 18 o superior y Git.
+Requiere Git y Node.js (recomendado 22, la versión que usa GitHub Actions para verificar el build).
 
 ```bash
 git clone https://github.com/lourdesinos2014-rgb/zeki-album
