@@ -4,7 +4,7 @@ import { db, swapOrder, useTask } from '../../lib/db'
 import { fmtSize, mediaName } from '../../lib/media'
 import { removeObjects } from '../../lib/storage'
 import { SECTIONS, type MediaItem, type MediaKind } from '../../lib/types'
-import SignedImg from '../../components/SignedImg'
+import StorageImg from '../../components/StorageImg'
 import { EmptyNote } from '../../components/Feedback'
 import { Banner, Btn, Card, Field, inputCls, MoveButtons } from './ui'
 
@@ -70,7 +70,7 @@ function Row({
       <div className="flex gap-3">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded bg-carbon-3">
           {m.kind === 'photo' ? (
-            <SignedImg bucket="media" path={m.thumb_path ?? m.view_path} alt="" className="h-full w-full object-cover" />
+            <StorageImg bucket="media" path={m.thumb_path ?? m.view_path} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase text-ambar">
               {KIND_LABEL[m.kind]}

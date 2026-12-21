@@ -1,5 +1,5 @@
 import type { MediaItem, NoteItem, ResolvedItem } from '../lib/types'
-import SignedImg from './SignedImg'
+import StorageImg from './StorageImg'
 import { AudioPlayer, Caption, EmbedPlayer, VideoPlayer } from './Players'
 
 export function NoteCard({ note }: { note: NoteItem }) {
@@ -41,7 +41,7 @@ export default function ItemView({
         aria-label={`Ampliar ${m.title || 'fotografía'}`}
         className="block w-full overflow-hidden rounded-sm bg-black p-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
       >
-        <SignedImg
+        <StorageImg
           bucket={m.view_bucket}
           path={m.view_path}
           alt={m.title || m.description || 'Fotografía'}

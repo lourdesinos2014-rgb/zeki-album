@@ -44,7 +44,8 @@ const byOrder = <T extends { sort_order: number; created_at: string }>(a: T, b: 
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const { role } = useAuth()
-  const [loading, setLoading] = useState(false)
+  // Empieza en true para no mostrar "sin recuerdos" antes de la primera consulta.
+  const [loading, setLoading] = useState(Boolean(supabase))
   const [error, setError] = useState<string | null>(null)
   const [albums, setAlbums] = useState<Album[]>([])
   const [media, setMedia] = useState<MediaItem[]>([])
@@ -85,8 +86,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // El contenido es público: se carga sin sesión. Se vuelve a pedir si cambia el rol (ingreso al panel).
   useEffect(() => {
-    if (role) void reload()
+    void reload()
   }, [role, reload])
 
   const itemsForPin = useCallback(

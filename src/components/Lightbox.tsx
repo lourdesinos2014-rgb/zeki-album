@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { MediaItem } from '../lib/types'
-import SignedImg from './SignedImg'
+import StorageImg from './StorageImg'
 import { Caption, VideoPlayer } from './Players'
 
 export default function Lightbox({
@@ -77,7 +77,7 @@ export default function Lightbox({
             }}
           >
             {m.kind === 'photo' ? (
-              <SignedImg
+              <StorageImg
                 bucket={m.view_bucket}
                 path={m.view_path}
                 alt={m.title || m.description || 'Fotografía'}

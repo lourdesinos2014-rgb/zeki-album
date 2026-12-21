@@ -97,7 +97,7 @@ export interface Pin {
   id: string
   label: string
   icon: IconKey
-  /** Imagen privada en el bucket "media" (migración 0002). */
+  /** Imagen en el bucket "media" (migración 0002). */
   image_path?: string | null
   section: SectionKey | null
   x: number

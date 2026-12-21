@@ -4,6 +4,15 @@ import { supabase } from './supabase'
 const TTL_SECONDS = 3600
 const cache = new Map<string, { url: string; expires: number }>()
 
+/** Buckets de lectura pública (migración 0003). El resto es privado. */
+const PUBLIC_BUCKETS = new Set(['media'])
+
+/** URL fija de un archivo de un bucket público. */
+export function publicUrl(bucket: string, path: string): string | null {
+  if (!supabase) return null
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+}
+
 /** URL firmada y temporal para un archivo de un bucket privado. */
 export async function signedUrl(bucket: string, path: string): Promise<string | null> {
   if (!supabase) return null
@@ -17,11 +26,12 @@ export async function signedUrl(bucket: string, path: string): Promise<string | 
   return data.signedUrl
 }
 
-export function clearSignedUrlCache() {
-  cache.clear()
+/** URL para mostrar un archivo: pública en "media", firmada en los buckets privados. */
+export async function fileUrl(bucket: string, path: string): Promise<string | null> {
+  return PUBLIC_BUCKETS.has(bucket) ? publicUrl(bucket, path) : signedUrl(bucket, path)
 }
 
-export function useSignedUrl(bucket?: string | null, path?: string | null) {
+export function useFileUrl(bucket?: string | null, path?: string | null) {
   const [url, setUrl] = useState<string | null>(null)
   const [error, setError] = useState(false)
 
@@ -30,7 +40,7 @@ export function useSignedUrl(bucket?: string | null, path?: string | null) {
     setUrl(null)
     setError(false)
     if (!bucket || !path) return
-    signedUrl(bucket, path).then((u) => {
+    fileUrl(bucket, path).then((u) => {
       if (!on) return
       if (u) setUrl(u)
       else setError(true)

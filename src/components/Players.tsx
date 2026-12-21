@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useSignedUrl } from '../lib/storage'
+import { useFileUrl } from '../lib/storage'
 import { fmtTime, mediaName } from '../lib/media'
 import type { LinkItem, MediaItem } from '../lib/types'
 import { parseLink } from '../lib/embed'
@@ -27,7 +27,7 @@ export function Caption({
 }
 
 export function AudioPlayer({ media }: { media: MediaItem }) {
-  const { url, error } = useSignedUrl(media.view_bucket, media.view_path)
+  const { url, error } = useFileUrl(media.view_bucket, media.view_path)
   const ref = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [cur, setCur] = useState(0)
@@ -115,7 +115,7 @@ export function AudioPlayer({ media }: { media: MediaItem }) {
 }
 
 export function VideoPlayer({ media, autoPlay = false }: { media: MediaItem; autoPlay?: boolean }) {
-  const { url, error } = useSignedUrl(media.view_bucket, media.view_path)
+  const { url, error } = useFileUrl(media.view_bucket, media.view_path)
   const [failed, setFailed] = useState(false)
   return (
     <div>

@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { useContent } from '../lib/content'
 import { isSectionKey, SECTIONS, type MediaItem } from '../lib/types'
 import { mediaName } from '../lib/media'
-import SignedImg from '../components/SignedImg'
+import StorageImg from '../components/StorageImg'
 import Lightbox from '../components/Lightbox'
 import { AudioPlayer, EmbedPlayer } from '../components/Players'
 import { NoteCard } from '../components/ItemView'
@@ -20,7 +20,7 @@ function Frame({ m, onOpen }: { m: MediaItem; onOpen: () => void }) {
       className="relative h-52 w-40 shrink-0 snap-center overflow-hidden rounded-[2px] bg-carbon-3 ring-1 ring-crema/10"
     >
       {m.kind === 'photo' ? (
-        <SignedImg
+        <StorageImg
           bucket="media"
           path={m.thumb_path ?? m.view_path}
           alt={m.title || m.description || 'Fotografía'}
@@ -49,7 +49,7 @@ function Frame({ m, onOpen }: { m: MediaItem; onOpen: () => void }) {
 
 export default function SectionPage() {
   const { key = '' } = useParams()
-  const { configured, loading: aLoading, role } = useAuth()
+  const { configured } = useAuth()
   const { albums, media, links, notes, loading, error, reload } = useContent()
   const [filter, setFilter] = useState<string>('all')
   const [lb, setLb] = useState<{ items: MediaItem[]; index: number } | null>(null)
@@ -66,14 +66,6 @@ export default function SectionPage() {
       </Shell>
     )
   }
-  if (aLoading) {
-    return (
-      <Shell title={section.title}>
-        <Spinner />
-      </Shell>
-    )
-  }
-  if (!role) return <Navigate to="/" replace />
 
   const visibleAlbums = filter === 'all' ? secAlbums : secAlbums.filter((a) => a.id === filter)
   const hasAnything =

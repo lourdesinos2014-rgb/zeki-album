@@ -1,9 +1,9 @@
 import type { Pin } from './types'
 
 /**
- * Imágenes PÚBLICAS de los pins (public/pins/). Cualquiera puede verlas sin iniciar sesión:
+ * Imágenes de los pins versionadas en el repositorio (public/pins/):
  * solo logos e imágenes NO personales con permiso de uso.
- * Las fotos de Zeki o de la familia se suben desde /admin > Pins (Storage privado).
+ * Las fotos de Zeki o de la familia se suben desde /admin > Pins (Storage, nunca al repositorio).
  *
  * La asignación es por nombre del pin (sin importar mayúsculas ni tildes). Si se renombra
  * un pin, o el archivo no existe, se muestra el ícono SVG.
@@ -32,6 +32,6 @@ export function publicPinImage(pin: Pick<Pin, 'label'>): PublicPinImage | null {
   return Object.prototype.hasOwnProperty.call(PUBLIC_PIN_IMAGES, key) ? PUBLIC_PIN_IMAGES[key] : null
 }
 
-/** Carpeta dentro del bucket privado "media" para las imágenes de pins. */
+/** Carpeta dentro del bucket público "media" para las imágenes de pins. */
 export const PIN_IMAGE_BUCKET = 'media'
 export const PIN_IMAGE_FOLDER = 'pins'

@@ -1,5 +1,5 @@
 CARPETA PÚBLICA: lo que se ponga acá lo puede ver cualquiera, sin iniciar sesión.
-NO poner fotos de Zeki ni de la familia (se suben desde /admin > Pins, a Storage privado).
+NO poner fotos de Zeki ni de la familia: se suben desde /admin > Pins (Storage), así no quedan en el repositorio.
 Solo logos e imágenes no personales con permiso de uso. No son obligatorias: sin archivo se ve el ícono.
 
 Nombres exactos (cuadradas, 512x512 px, idealmente menos de 100 KB):

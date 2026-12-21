@@ -3,9 +3,12 @@
 > **Para continuar el trabajo, leé primero [PROGRESS.md](PROGRESS.md).**
 
 Experiencia interactiva en homenaje a Zeki. React + TypeScript + Vite + Tailwind + Framer Motion, con Supabase
-(auth, base de datos y almacenamiento privado) y publicación en Vercel.
+(base de datos, almacenamiento y acceso de administradores) y publicación en Vercel.
 
-**No contiene fotos, textos ni fechas inventadas.** Todo el contenido se carga desde el panel privado.
+**El álbum es público:** cualquiera que tenga la dirección puede verlo, sin cuenta ni invitación. Solo los
+administradores pueden modificarlo.
+
+**No contiene fotos, textos ni fechas inventadas.** Todo el contenido se carga desde el panel `/admin`.
 
 ## Qué incluye
 
@@ -14,27 +17,38 @@ Experiencia interactiva en homenaje a Zeki. React + TypeScript + Vite + Tailwind
 - Al tocar un pin se abre una hoja con sus fotos, videos, audios, canciones (reproductor oficial de Spotify/YouTube)
   o textos.
 - Seis secciones con álbumes, tiras de negativos, visor de fotos con swipe y reproductores.
-- Panel privado `/admin`: subir fotos/videos/audios (varios a la vez), álbumes, pins (ícono, posición, profundidad,
-  contenido asociado y orden), canciones y enlaces, textos y mensajes, y quién puede entrar.
-- Acceso por **enlace al correo** (sin contraseñas). Solo los correos de la tabla `members` ven el contenido.
+- Panel `/admin` (solo administradores): subir fotos/videos/audios (varios a la vez), álbumes, pins (ícono,
+  posición, profundidad, contenido asociado y orden), canciones y enlaces, textos y mensajes, y administradores.
+- `/` y `/s/:sección` se ven sin iniciar sesión. El panel usa **enlace al correo** (sin contraseñas).
 
-## Cómo se guardan los archivos
+## Modelo de acceso
 
-| Qué | Dónde | Quién lo ve |
+| Qué | Sin sesión | Administrador (`members.role = 'admin'`) |
 |---|---|---|
-| Original de toda foto/video/audio | bucket privado `originals` (nunca se modifica) | videos y audios: miembros · fotos originales: solo admin |
-| Foto optimizada (máx. 1920 px) y miniatura | bucket privado `media` | miembros |
+| Tablas `pins`, `pin_items`, `albums`, `media`, `links`, `notes` | ver | ver, crear, editar, borrar |
+| Tabla `members` (correos) | nada | ver y editar |
+| Bucket `media` (público): fotos optimizadas, miniaturas, imágenes de pins | ver por URL | subir y borrar |
+| Bucket `originals` (privado): `video/` y `audio/` publicados | reproducir con URL firmada | ver, subir y borrar |
+| Bucket `originals`: fotos originales y archivos sueltos | nada | ver, subir y borrar |
 
-Todo se muestra con URLs firmadas temporales. Los videos y audios se reproducen desde el original: **no se
-transcodifican** (ver "Limitaciones").
+Videos y audios se reproducen desde el original: **no se transcodifican** (ver "Limitaciones").
+
+**Antes de cargar algo, tené en cuenta que es público:**
+
+- Todo lo que se guarde en las tablas se puede leer, incluso lo que no aparece en pantalla: pins ocultos,
+  archivos sin álbum, nombres de archivo y autores de textos.
+- Los videos y audios se publican tal como se subieron, con sus metadatos (un video de celular puede incluir la
+  ubicación GPS). Quitalos antes de subir si no querés compartirlos. Las fotos optimizadas no llevan metadatos.
+- Conviene tener el permiso de las personas que aparecen en fotos, videos y audios.
+- El sitio sigue con `noindex`, así que no debería aparecer en buscadores, pero el enlace se puede reenviar.
 
 ## Imágenes de los pins
 
-Cada pin muestra, en este orden: **imagen privada** (subida desde el panel) → **imagen pública** de `public/pins/` →
+Cada pin muestra, en este orden: **imagen subida desde el panel** → **imagen pública** de `public/pins/` →
 **ícono SVG**. Sin ningún archivo, todo se ve como antes.
 
-- **Fotos de Zeki y la familia:** `/admin` > Pins > Editar > *Imagen privada* > Guardar. Requiere la migración `0002`.
-  Van al bucket privado `media/pins/`, reducidas a 512 px.
+- **Fotos de Zeki y la familia:** `/admin` > Pins > Editar > *Imagen del pin* > Guardar. Requiere la migración `0002`.
+  Van al bucket público `media/pins/`, reducidas a 512 px.
 - **Logos e imágenes no personales:** `public/pins/` (nombres en [public/pins/LEEME.txt](public/pins/LEEME.txt)).
   **Todo lo que esté ahí es público** y, como este repositorio es público, también lo que se suba a GitHub.
   Los logos de Viejas Locas y Rupatrupa son de sus titulares: usar el material oficial y verificar el permiso.
@@ -53,16 +67,17 @@ npm run dev                  # http://localhost:5173
 npm run build                # chequeo de tipos + compilación
 ```
 
-Sin variables de entorno la app arranca en modo "vista previa" (sin login ni contenido).
+Sin variables de entorno la app arranca en modo "vista previa" (sin contenido).
 
 1. **Supabase**: creá un proyecto. En *SQL Editor* ejecutá `supabase/migrations/0001_init.sql` y, opcionalmente,
    `supabase/seed.sql` (pins iniciales, una sola vez).
-   Después ejecutá `supabase/migrations/0002_pin_images.sql` (imágenes privadas de pins).
+   Después ejecutá `supabase/migrations/0002_pin_images.sql` (imágenes de pins) y
+   `supabase/migrations/0003_public_album.sql` (acceso público). Si volvés a ejecutar `0001`, ejecutá `0003` otra vez.
 2. Registrá al primer administrador (reemplazá el correo) en el SQL Editor:
    ```sql
    insert into public.members (email, role) values (lower('TU_CORREO@ejemplo.com'), 'admin');
    ```
-3. En *Authentication > URL Configuration* poné como **Site URL** la dirección del sitio (la de Vercel, o
+3. Dejá activada la confirmación de correo en *Authentication*. En *Authentication > URL Configuration* poné como **Site URL** la dirección del sitio (la de Vercel, o
    `http://localhost:5173` para probar) y agregala también en **Redirect URLs**.
 4. Variables de entorno: en `.env.local` completá `VITE_SUPABASE_URL` y
    `VITE_SUPABASE_ANON_KEY` (clave *anon/publishable*). **Nunca** pongas la `service_role` en el frontend.
@@ -71,20 +86,21 @@ Sin variables de entorno la app arranca en modo "vista previa" (sin login ni con
    desplegá (preset *Vite*, build `npm run build`, salida `dist`). `vercel.json` ya resuelve las rutas. Cada push a
    `main` vuelve a desplegar.
 
-## Cómo cargar recuerdos (resumen para la familia)
+## Cómo cargar recuerdos (administradores)
 
 1. Entrá a `/admin` con tu correo (te llega un enlace).
 2. **Álbumes**: creá álbumes dentro de cada sección.
 3. **Subir**: elegí varios archivos, el álbum y (opcional) una fecha.
 4. **Archivos**: poné título, fecha y descripción; reordená o eliminá.
 5. **Pins**: abrí un pin y asociale fotos, videos, audios, canciones o textos.
-6. **Accesos**: agregá los correos de quienes pueden ver el álbum.
+6. **Administradores**: agregá solo a quienes vayan a editar. Para ver el álbum no hace falta.
 
 ## Seguridad
 
-- RLS activado en todas las tablas; el rol anónimo no tiene acceso a nada.
-- Funciones `is_member()` / `is_admin()` con `security definer` y `search_path` fijo.
-- Storage privado; escritura solo para administradores.
+- RLS activado en todas las tablas. El rol anónimo solo tiene `SELECT` sobre las tablas de contenido y ningún
+  acceso a `members`.
+- Crear, editar y borrar (tablas y Storage) exige `is_admin()`, con `security definer` y `search_path` fijo.
+- En el navegador se usa solo la clave anon; nunca la `service_role`.
 - `.env*` y carpetas de archivos personales están en `.gitignore`. No subas fotos al repositorio.
 - `noindex` en el sitio y encabezados de seguridad en `vercel.json`.
 
@@ -97,4 +113,5 @@ Sin variables de entorno la app arranca en modo "vista previa" (sin login ni con
 - Fotos HEIC: el navegador debe poder decodificarlas; si no, se informa el error y no se sube (exportar a JPG).
 - Límite de tamaño por archivo según plan de Supabase (50 MB en gratuito).
 - La subida muestra estado por archivo, no porcentaje de bytes.
+- Una imagen borrada del bucket público puede seguir accesible un tiempo por caché.
 - Pins: se reordenan con botones ↑↓ (accesible en celular), no con arrastrar.

@@ -2,10 +2,22 @@
 
 Última actualización: 21/12/2026. Leé este archivo y el [README](README.md) antes de tocar nada.
 
+## Álbum público (21/12/2026)
+- `/` y `/s/:sección` se ven sin registro ni invitación. `/admin` sigue exigiendo rol `admin`.
+- Migración nueva `supabase/migrations/0003_public_album.sql` (no se tocaron `0001` ni `0002`). **Hay que
+  ejecutarla en Supabase**: hasta entonces, quien no tenga sesión ve un error de permisos.
+- `media` pasa a público (URLs públicas); `originals` sigue privado, con URL firmada para videos y audios publicados.
+- La pestaña "Accesos" ahora es "Administradores". Las filas `family` existentes no se borran.
+- `SignedImg` pasó a ser `StorageImg`; `useSignedUrl`, `useFileUrl`.
+
+Verificado: `0001` + `0002` + `0003` (dos veces) en PostgreSQL 16 local con `auth` y `storage` simulados: sin
+sesión solo se lee contenido y los videos/audios publicados; escribe únicamente el admin. **No probado en Supabase
+real ni en iPhone.** El build se verifica en GitHub Actions al hacer push.
+
 ## Terminado
-- Álbum base (inicio con pins, seis secciones, panel `/admin`, Supabase, login por enlace). Ya estaba antes de esta etapa.
-- Imágenes personalizadas en los pins: privada (Storage) → pública (`public/pins/`) → ícono SVG.
-- Subir, reemplazar y quitar la imagen privada de un pin desde el panel.
+- Álbum base (inicio con pins, seis secciones, panel `/admin`, Supabase, login por enlace para administradores).
+- Imágenes personalizadas en los pins: subida (Storage) → pública (`public/pins/`) → ícono SVG.
+- Subir, reemplazar y quitar la imagen de un pin desde el panel.
 - `.gitignore` y `.env.example` (antes faltaban, aunque el README los mencionaba).
 - Workflow de compilación en GitHub Actions.
 
@@ -33,7 +45,7 @@ No hay `package-lock.json` (conviene commitear el que genere `npm install`). No 
 
 ## Falta
 1. Supabase: crear proyecto, ejecutar `0001_init.sql`, `seed.sql` (una vez), `0002_pin_images.sql`,
-   registrar el admin y configurar las URLs de Auth (README).
+   `0003_public_album.sql`, registrar el admin y configurar las URLs de Auth (README).
 2. Vercel: importar el repo y cargar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 3. Aportar imágenes (`public/pins/LEEME.txt`) y subir las fotos personales desde el panel.
 4. Probar en iPhone: inicio, hoja del pin, subida de imagen de pin.
@@ -49,8 +61,10 @@ No hay `package-lock.json` (conviene commitear el que genere `npm install`). No 
   rojo gastado y ámbar; sin pasteles ni plantillas genéricas; prioridad iPhone.
 - No inventar fechas, historias, frases ni contenido sobre Zeki. No dibujar ni imitar logos oficiales.
 - No simular que Supabase funciona si no está conectado.
-- Archivos personales solo en Storage privado. Nunca en `public/` ni en el repo.
-- En el frontend solo la clave anon. RLS activado; el rol anónimo no accede a nada.
+- El álbum es de lectura pública; solo los administradores modifican. `originals` es privado salvo la
+  reproducción de videos y audios publicados.
+- Archivos personales solo en Supabase Storage. Nunca en `public/` ni en el repo.
+- En el frontend solo la clave anon. RLS activado; el rol anónimo solo lee las tablas de contenido.
 - Conservar originales y generar versiones optimizadas. Canciones comerciales solo con reproductores oficiales
   de Spotify y YouTube.
 - Stack: React, TypeScript, Vite, Tailwind, Framer Motion, Supabase, Vercel.

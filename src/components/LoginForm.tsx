@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 
-export default function LoginForm({ intro }: { intro?: string }) {
+/** Ingreso de administradores. Solo se usa en /admin: el álbum no requiere cuenta. */
+export default function LoginForm() {
   const { signIn } = useAuth()
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -31,7 +32,7 @@ export default function LoginForm({ intro }: { intro?: string }) {
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-sm space-y-3">
       <p className="text-center font-serif text-sm italic text-crema-dim">
-        {intro ?? 'Este álbum es privado. Ingresá con el correo con el que te invitaron.'}
+        Ingresá con el correo de administrador.
       </p>
       <label className="block">
         <span className="sr-only">Correo electrónico</span>

@@ -19,7 +19,7 @@ const TABS = [
   { id: 'pins', label: 'Pins' },
   { id: 'enlaces', label: 'Canciones y enlaces' },
   { id: 'textos', label: 'Textos' },
-  { id: 'miembros', label: 'Accesos' },
+  { id: 'miembros', label: 'Administradores' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -60,7 +60,7 @@ export default function AdminPage() {
   if (!session) {
     return (
       <Wrap>
-        <LoginForm intro="Ingresá con el correo de administrador." />
+        <LoginForm />
       </Wrap>
     )
   }

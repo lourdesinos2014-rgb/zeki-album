@@ -12,7 +12,7 @@ import { Banner, Btn, Card, Field, inputCls, MoveButtons } from './ui'
 
 const KIND = { photo: 'Foto', video: 'Video', audio: 'Audio' } as const
 
-/** Achica la imagen en el navegador (también descarta datos EXIF) y la sube al bucket privado. */
+/** Achica la imagen en el navegador (también descarta datos EXIF) y la sube al bucket público "media". */
 async function uploadPinImage(file: File): Promise<string> {
   let blob: Blob
   try {
@@ -34,7 +34,7 @@ async function discardPinImage(path: string | null | undefined) {
   try {
     await removeObjects(PIN_IMAGE_BUCKET, [path])
   } catch {
-    /* queda un archivo sin usar en el bucket privado */
+    /* queda un archivo sin usar en el bucket */
   }
 }
 
@@ -185,7 +185,7 @@ function PinEditor({ pin, onDone }: { pin: Pin | null; onDone: () => void }) {
         </div>
       </fieldset>
 
-      <Field label="Imagen privada (opcional)" hint="Solo la ven las personas con acceso. Se recorta en círculo: mejor si es cuadrada. Se guarda como JPG.">
+      <Field label="Imagen del pin (opcional)" hint="La puede ver cualquiera que abra el álbum. Se recorta en círculo: mejor si es cuadrada. Se guarda como JPG.">
         <input
           type="file"
           accept="image/*,.heic"

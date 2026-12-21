@@ -16,7 +16,6 @@ import type { Pin } from '../lib/types'
 import PinFace from '../components/PinFace'
 import PinSheet from '../components/PinSheet'
 import SectionMenu from '../components/SectionMenu'
-import LoginForm from '../components/LoginForm'
 import { ErrorBox, Spinner } from '../components/Feedback'
 
 const PIN_STYLES = [
@@ -189,7 +188,7 @@ function PinField({ pins, preview }: { pins: Pin[]; preview: boolean }) {
   )
 }
 
-function Gate({ children }: { children: React.ReactNode }) {
+function Splash({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion() ?? false
   return (
     <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-10 px-5 py-10">
@@ -202,69 +201,28 @@ function Gate({ children }: { children: React.ReactNode }) {
 }
 
 export default function Home() {
-  const { configured, loading, session, role, roleError, signOut } = useAuth()
-  const { pins, loading: cLoading, error, reload } = useContent()
+  const { configured } = useAuth()
+  const { pins, loading, error, reload } = useContent()
 
   if (!configured) return <PinField pins={PREVIEW_PINS} preview />
 
-  if (loading) {
+  if (loading && pins.length === 0) {
     return (
-      <Gate>
-        <div className="flex justify-center">
-          <Spinner />
-        </div>
-      </Gate>
-    )
-  }
-
-  if (!session) {
-    return (
-      <Gate>
-        <LoginForm />
-      </Gate>
-    )
-  }
-
-  if (!role) {
-    return (
-      <Gate>
-        <div className="mx-auto max-w-sm space-y-4 text-center">
-          {roleError ? (
-            <ErrorBox message={`No se pudo verificar tu acceso: ${roleError}`} />
-          ) : (
-            <p className="font-serif text-base text-crema">
-              Tu correo todavía no tiene acceso a este álbum. Pedile a la familia que te agregue.
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="rounded-md border border-crema/30 px-4 py-3 font-mono text-xs uppercase tracking-widest"
-          >
-            Salir
-          </button>
-        </div>
-      </Gate>
-    )
-  }
-
-  if (cLoading && pins.length === 0) {
-    return (
-      <Gate>
+      <Splash>
         <div className="flex justify-center">
           <Spinner label="Cargando recuerdos" />
         </div>
-      </Gate>
+      </Splash>
     )
   }
 
   if (error) {
     return (
-      <Gate>
+      <Splash>
         <div className="mx-auto max-w-sm">
           <ErrorBox message={error} onRetry={() => void reload()} />
         </div>
-      </Gate>
+      </Splash>
     )
   }
 

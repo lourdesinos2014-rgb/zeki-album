@@ -16,7 +16,6 @@ export default function MembersTab() {
   const [members, setMembers] = useState<Member[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState<Role>('family')
 
   const load = useCallback(async () => {
     try {
@@ -36,19 +35,13 @@ export default function MembersTab() {
   return (
     <div className="space-y-4">
       <Card>
-        <h2 className="font-display text-2xl font-extrabold uppercase">Quién puede entrar</h2>
+        <h2 className="font-display text-2xl font-extrabold uppercase">Administradores</h2>
         <p className="text-sm text-crema-dim">
-          Solo los correos de esta lista pueden ver el álbum (reciben un enlace de acceso por mail). Los
-          administradores además pueden usar este panel.
+          El álbum es público: no hace falta agregar a nadie para que lo vea. Los correos que agregues acá pueden
+          usar este panel y modificar todo (ingresan con un enlace que les llega por mail).
         </p>
         <Field label="Correo">
           <input className={inputCls} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </Field>
-        <Field label="Permiso">
-          <select className={inputCls} value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="family">Puede ver el álbum</option>
-            <option value="admin">Administrador (ver y editar todo)</option>
-          </select>
         </Field>
         <Btn
           disabled={busy || !email.includes('@')}
@@ -56,14 +49,14 @@ export default function MembersTab() {
             void run(async () => {
               const { error: e } = await db()
                 .from('members')
-                .upsert({ email: email.trim().toLowerCase(), role }, { onConflict: 'email' })
+                .upsert({ email: email.trim().toLowerCase(), role: 'admin' }, { onConflict: 'email' })
               if (e) throw e
               setEmail('')
               await load()
             })
           }
         >
-          Agregar o actualizar
+          Agregar administrador
         </Btn>
         {error && <Banner kind="error">{error}</Banner>}
       </Card>
@@ -77,16 +70,16 @@ export default function MembersTab() {
               <div className="min-w-0">
                 <p className="truncate text-sm">{m.email}</p>
                 <p className="font-mono text-[10px] uppercase tracking-widest text-crema-dim">
-                  {m.role === 'admin' ? 'Administrador' : 'Puede ver'}
+                  {m.role === 'admin' ? 'Administrador' : 'Sin permisos de edición'}
                 </p>
               </div>
               <Btn
                 variant="danger"
                 disabled={busy || m.email === me}
-                aria-label={`Quitar acceso a ${m.email}`}
+                aria-label={`Quitar ${m.email}`}
                 onClick={() =>
                   void run(async () => {
-                    if (!window.confirm(`¿Quitar el acceso a ${m.email}?`)) return
+                    if (!window.confirm(`¿Quitar a ${m.email} de la lista?`)) return
                     const { error: e } = await db().from('members').delete().eq('email', m.email)
                     if (e) throw e
                     await load()
