@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Solo lectura y sin secretos: compila sin variables de Supabase (modo vista previa).
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+
+      - name: Compilar (tipos + Vite)
+        run: npm run build
+
+      - name: Resultado
+        if: always()
+        env:
+          STATUS: ${{ job.status }}
+        run: |
+          if [ "$STATUS" = "success" ]; then
+            echo "## ✅ Compilación exitosa" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## ❌ La compilación falló ($STATUS). Abrí el paso en rojo para ver el error." >> "$GITHUB_STEP_SUMMARY"
+          fi
