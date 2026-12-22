@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useContent } from '../../lib/content'
 import { db, errMsg, nextOrder } from '../../lib/db'
 import { contentTypeFor, detectKind, extOf, fmtSize, resizeImage } from '../../lib/media'
@@ -19,7 +19,6 @@ export default function UploadTab() {
   const [dateLabel, setDateLabel] = useState('')
   const [jobs, setJobs] = useState<Job[]>([])
   const [running, setRunning] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   const setJob = (i: number, patch: Partial<Job>) =>
     setJobs((prev) => prev.map((j, idx) => (idx === i ? { ...j, ...patch } : j)))
@@ -171,19 +170,27 @@ export default function UploadTab() {
             placeholder="Ej: 2012, o 12/03/2015, o dejar vacío"
           />
         </Field>
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept="image/*,video/*,audio/*,.opus,.m4a,.heic"
-          className="sr-only"
-          onChange={(e) => onPick(e.target.files)}
-          aria-label="Elegir archivos"
-        />
         <div className="flex flex-wrap gap-2">
-          <Btn variant="ghost" onClick={() => inputRef.current?.click()} disabled={running}>
-            Elegir archivos
-          </Btn>
+          {/* El input nativo cubre el botón: el toque abre el selector directamente (necesario en iPhone). */}
+          <label
+            className={`relative inline-flex min-h-[44px] items-center justify-center overflow-hidden rounded-md border border-crema/30 px-4 py-2 font-mono text-xs font-medium uppercase tracking-widest text-crema focus-within:border-ambar ${
+              running ? 'opacity-50' : ''
+            }`}
+          >
+            <span aria-hidden="true">Elegir archivos</span>
+            <input
+              type="file"
+              multiple
+              accept="image/*,video/*,audio/*,.heic,.mp3,.m4a,.opus,audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/ogg,audio/opus"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
+              disabled={running}
+              onChange={(e) => {
+                onPick(e.target.files)
+                e.target.value = '' // permite volver a elegir el mismo archivo
+              }}
+              aria-label="Elegir archivos"
+            />
+          </label>
           <Btn onClick={() => void start()} disabled={running || pending === 0}>
             {running ? 'Subiendo…' : `Subir ${pending || ''}`.trim()}
           </Btn>
